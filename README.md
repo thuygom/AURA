@@ -1,21 +1,20 @@
-# 영상 음성인식 및 표정(제스쳐) 인식
-Face&amp;Motion regognition And Speaker Diarization with emotion Analysis
+# AURA · 영상 속 대화와 움직임 분석
 
-프로젝트 개요
+![두 화자가 번갈아 말하는 필름 프레임과 발화 구간. 마지막 프레임에는 얼굴과 손의 특징점이 표시되어 있다.](docs/figures/speaker-and-motion.webp)
 
-**google speech to text기반 음성인식**
+AURA는 한성대학교 2025 캡스톤 프로젝트입니다. 대화 영상의 음성에서는 누가 언제 말했는지 구간을 나누고 한국어 발화를 글로 옮깁니다. 영상에서는 얼굴과 손의 움직임을 프레임 단위로 추적합니다. 아래에는 각 모듈의 코드 예제와 실행 결과가 있습니다.
 
-**hugging face 모델 기반 화자분리 (화자분리 데이터 기반으로 화자별 내용 분리)**
+[모듈 설명](#모듈-설명) · [프로젝트 문서 PDF](README.pdf)
 
-**openAi LLM API 활용 텍스트 요약**
+## 코드에서 살펴보기
 
-**SpeechBrain(word2Vec기반) 화자별 음성 감정분석 및 화자 음성데이터 기반 유사도 검사**
+- **음성에서 대화로** — pyannote로 발화의 시작·끝 시점과 화자 라벨을 기록하고, Google Cloud Speech-to-Text 예제로 한국어 음성을 전사합니다. [화자 분리](module/process/diarization/diarization.py) · [음성 전사](module/process/STT/speech2text_fullText.py)
+- **영상에서 움직임으로** — MP4 파일을 받아 OpenCV로 프레임을 읽고 MediaPipe가 감지한 얼굴과 손의 특징점을 화면에 표시합니다. [얼굴·손 추적](module/process/multimodal/mediaPipe_faceAnalysis.py)
+- **대화 내용 분석** — 텍스트 요약과 화자별 음성 감정 분석을 개별 예제로 살펴볼 수 있습니다. [요약 코드](#openai-api-텍스트-요약) · [SpeechBrain 예제](module/example/speechBrain_voiceEmotion.py)
 
-**OpenCV 및 mediaPipe기반 표정인식, 제스쳐인식**
+## 모듈 설명
 
-모듈 설명
-
-1. google speech to text기반 음성인식
+### Google Speech-to-Text 음성 인식
 
    ```python
    from pyannote.audio import Pipeline
@@ -161,7 +160,7 @@ Face&amp;Motion regognition And Speaker Diarization with emotion Analysis
 
    mp4파일을 moviepy라이브러리를 통해 wav형식으로 변환한 후, Google Api중 speech to text를 활용해 음성을 텍스트로 추출한다.
 
-2. hugging face pyannote 모델 기반 화자분리 (화자분리 데이터 기반으로 화자별 내용 분리)
+### pyannote 화자 분리
 
    ```python
    from pyannote.audio import Pipeline
@@ -225,7 +224,7 @@ Face&amp;Motion regognition And Speaker Diarization with emotion Analysis
 
 ![끼어들기](https://github.com/user-attachments/assets/9821eef4-d4f1-418c-b7b9-0e07d02b3eb7)
 
-3.  openAi LLM API 활용 텍스트 요약
+### OpenAI API 텍스트 요약
 
    ```python
    import os
@@ -276,7 +275,7 @@ Face&amp;Motion regognition And Speaker Diarization with emotion Analysis
 
    이처럼 추출한 텍스트를 기반으로 요약을 생성한다.
 
-4. 화자별 음성데이터 기반 음성 감정 분석 및 화자 검증
+### 화자별 음성 감정 분석 및 화자 검증
 
    ```python
    import json
@@ -395,7 +394,7 @@ Face&amp;Motion regognition And Speaker Diarization with emotion Analysis
 
    본인의 음성데이터를 기반으로 테스트 해본 결과이며, 다른 문장을 얘기하더라도 기본적인 음성의 피치 및 톤을 기반으로 유사도를 검출해 Speaker0이 누구인지를 유추할 수 있는 모듈을 구현했다.
 
-5.  OpenCV 및 mediaPipe기반 표정인식, 제스쳐인식
+### OpenCV와 MediaPipe 표정·제스처 인식
 
    ```python
    import cv2
